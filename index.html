@@ -1,31 +1,64 @@
-<script>
-  // Read ?file=... from the URL
-  const params = new URLSearchParams(window.location.search);
-  const GLIDE_CSV_URL = params.get("file");
-
-  // Optional: read ?name=filename.csv
-  const DOWNLOAD_FILENAME = params.get("name") || "download.csv";
-
-  if (!GLIDE_CSV_URL) {
-    document.body.innerHTML = "<p>No file URL provided.</p>";
-    throw new Error("Missing ?file parameter");
-  }
-
-  async function forceDownload() {
-    try {
-      const res = await fetch(GLIDE_CSV_URL, { mode: "cors" });
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = DOWNLOAD_FILENAME;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error(err);
-      alert("Download failed. Try opening the file directly.");
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Downloading…</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial;
+      text-align: center;
+      padding: 40px;
+      color: #333;
     }
-  }
+    #msg { margin-top: 20px; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <h2>Preparing your download…</h2>
+  <div id="msg">Please wait a moment.</div>
 
-  window.onload = forceDownload;
-</script>
+  <script>
+    async function start() {
+      const params = new URLSearchParams(window.location.search);
+      const fileUrl = params.get("file");
+      const filename = params.get("name") || "download.csv";
+      const msg = document.getElementById("msg");
+
+      if (!fileUrl) {
+        msg.textContent = "Error: Missing ?file parameter.";
+        return;
+      }
+
+      try {
+        msg.textContent = "Fetching file…";
+
+        const res = await fetch(fileUrl, { mode: "cors" });
+        if (!res.ok) throw new Error("Fetch failed: " + res.status);
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        URL.revokeObjectURL(url);
+        msg.textContent = "Your download should begin automatically.";
+      } catch (err) {
+        console.error(err);
+        msg.innerHTML = `
+          Automatic download failed.<br><br>
+          <a href="${fileUrl}">Click here to download manually</a>
+        `;
+      }
+    }
+
+    start();
+  </script>
+
+</body>
+</html>
