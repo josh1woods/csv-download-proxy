@@ -22,7 +22,7 @@
     async function start() {
       const params = new URLSearchParams(window.location.search);
       const fileUrl = params.get("file");
-      const filename = params.get("name") || "download.csv";
+      const filename = params.get("name") || "Student Snack Info.csv";
       const msg = document.getElementById("msg");
 
       if (!fileUrl) {
