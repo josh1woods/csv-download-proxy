@@ -1,0 +1,31 @@
+<script>
+  // Read ?file=... from the URL
+  const params = new URLSearchParams(window.location.search);
+  const GLIDE_CSV_URL = params.get("file");
+
+  // Optional: read ?name=filename.csv
+  const DOWNLOAD_FILENAME = params.get("name") || "download.csv";
+
+  if (!GLIDE_CSV_URL) {
+    document.body.innerHTML = "<p>No file URL provided.</p>";
+    throw new Error("Missing ?file parameter");
+  }
+
+  async function forceDownload() {
+    try {
+      const res = await fetch(GLIDE_CSV_URL, { mode: "cors" });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = DOWNLOAD_FILENAME;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+      alert("Download failed. Try opening the file directly.");
+    }
+  }
+
+  window.onload = forceDownload;
+</script>
